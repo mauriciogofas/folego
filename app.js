@@ -104,17 +104,29 @@ function frame(t){
 requestAnimationFrame(frame);
 
 
-// Instalar app (PWA): botao proprio, aparece so quando instalavel
+// Instalar app (PWA): botao proprio + dica contextual (iOS/Safari)
 (function(){
   var btn=document.getElementById('install-btn'), tip=document.getElementById('ios-tip');
   if(!btn) return;
+  var tipDefault=tip?tip.innerHTML:'';
   var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(standalone) return;
   var deferred=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.textContent='📲 Instalar o app';btn.classList.add('show');});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.textContent='📲 Instalar o app';if(tip){tip.innerHTML=tipDefault;tip.classList.remove('show');}btn.classList.add('show');});
   window.addEventListener('appinstalled',function(){btn.classList.remove('show');if(tip)tip.classList.remove('show');});
   var ua=navigator.userAgent||'';
-  if(/iphone|ipad|ipod/i.test(ua)){btn.textContent='📲 Adicionar a tela inicial';btn.classList.add('show');}
+  var isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(isIOS){
+    var inApp=/(FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|WhatsApp|GSA|TikTok|musical_ly|Bytedance|Snapchat|Pinterest)/i.test(ua);
+    var realSafari=/Safari/.test(ua)&&/Version\//.test(ua)&&!/(CriOS|FxiOS|EdgiOS|OPiOS|mercury)/.test(ua)&&!inApp;
+    if(realSafari){
+      btn.textContent='📲 Adicionar à tela inicial';
+    } else {
+      btn.textContent='📲 Instalar no iPhone';
+      if(tip){tip.innerHTML='No iPhone, abra este link no <b>Safari</b> para instalar: toque em <b>•••</b> (ou <b>Compartilhar</b>) e escolha <b>Abrir no Safari</b>.';tip.classList.add('show');}
+    }
+    btn.classList.add('show');
+  }
   btn.addEventListener('click',function(){
     if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.classList.remove('show');});}
     else if(tip){tip.classList.toggle('show');}
