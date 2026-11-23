@@ -49,6 +49,12 @@ html,body{height:100%;margin:0;overflow:hidden;font-family:'Inter',sans-serif;co
 .prog{height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:1.5rem auto 0;max-width:16rem}
 .progfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#34d399,#38bdf8,#818cf8);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .proglbl{font-weight:200;letter-spacing:.2em;text-transform:uppercase;font-size:.58rem;opacity:.5;margin:.5rem 0 0}
+.installbtn{display:none;margin:.95rem auto 0;padding:.52rem 1.25rem;background:rgba(125,211,252,.08);border:1px solid rgba(125,211,252,.35);border-radius:999px;color:#bfe3ff;font:300 .8rem Inter;letter-spacing:.02em;cursor:pointer;transition:background .3s,border-color .3s}
+.installbtn.show{display:block}
+.installbtn:hover{background:rgba(125,211,252,.16);border-color:rgba(125,211,252,.6)}
+.iostip{display:none;max-width:22rem;margin:.6rem auto 0;text-align:center;color:rgba(255,255,255,.6);font:300 .78rem Inter;line-height:1.5}
+.iostip b{color:rgba(255,255,255,.85);font-weight:500}
+.iostip.show{display:block}
 </style>
 </head>
 <body>
@@ -79,6 +85,8 @@ html,body{height:100%;margin:0;overflow:hidden;font-family:'Inter',sans-serif;co
       <button id="another" type="button">outra</button>
     </div>
     <a class="enter" href="/respire/">Respire um minuto</a>
+    <button id="install-btn" class="installbtn" type="button">📲 Instalar o app</button>
+    <p id="ios-tip" class="iostip">Toque em <b>Compartilhar</b> e escolha <b>Adicionar à Tela de Início</b>.</p>
     <button id="push-btn" class="pushbtn" type="button">Receber lembretes</button>
     <div id="reminders" class="rem hidden">
       <p class="remtitle">Quando quer lembrar de respirar?</p>

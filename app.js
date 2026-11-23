@@ -102,3 +102,21 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+
+// Instalar app (PWA): botao proprio, aparece so quando instalavel
+(function(){
+  var btn=document.getElementById('install-btn'), tip=document.getElementById('ios-tip');
+  if(!btn) return;
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(standalone) return;
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.textContent='📲 Instalar o app';btn.classList.add('show');});
+  window.addEventListener('appinstalled',function(){btn.classList.remove('show');if(tip)tip.classList.remove('show');});
+  var ua=navigator.userAgent||'';
+  if(/iphone|ipad|ipod/i.test(ua)){btn.textContent='📲 Adicionar a tela inicial';btn.classList.add('show');}
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.classList.remove('show');});}
+    else if(tip){tip.classList.toggle('show');}
+  });
+})();
