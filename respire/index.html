@@ -100,17 +100,23 @@
         .achclose{display:block;margin:1rem auto 0;background:rgba(255,255,255,.92);color:#0c2a4e;border:none;border-radius:999px;padding:.5rem 1.7rem;font:400 .8rem Inter;cursor:pointer}
         .btnrow{display:flex;gap:.6rem;justify-content:center;margin:0 auto 1.3rem}
         .btnrow .achbtn{margin:0}
+        .site-hd{position:fixed;top:0;left:0;right:0;z-index:40;display:none;align-items:center;justify-content:center;height:54px;padding-top:env(safe-area-inset-top);pointer-events:none}
+        .site-logo{pointer-events:auto;display:block;filter:drop-shadow(0 0 10px rgba(129,140,248,.45))}
+        .site-logo svg{height:28px;width:auto;display:block}
+        .hublogo{display:inline-block;filter:drop-shadow(0 0 12px rgba(129,140,248,.4));margin-bottom:.1rem}
+        .hublogo svg{height:42px;width:auto;display:block}
     </style>
 </head>
 <body class="bg-animated text-white flex flex-col items-center justify-center relative w-full h-full">
+    <header class="site-hd"><a href="/" class="site-logo" aria-label="Fôlego"><svg viewBox="0 0 210 56" role="img" aria-label="Fôlego"><defs><linearGradient id="flgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><radialGradient id="flpH" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c9f5ff"/><stop offset=".5" stop-color="#55b6f5"/><stop offset="1" stop-color="#6d6ff0"/></radialGradient></defs><ellipse cx="26" cy="30" rx="23" ry="8.5" transform="rotate(-24 26 30)" fill="none" stroke="url(#flgH)" stroke-width="2.4" opacity=".85"/><circle cx="26" cy="30" r="12" fill="url(#flpH)"/><circle cx="21.5" cy="25.5" r="3" fill="#ffffff" opacity=".5"/><path d="M45 9 l1.7 4.6 4.6 1.7 -4.6 1.7 -1.7 4.6 -1.7 -4.6 -4.6 -1.7 4.6 -1.7 z" fill="#eaf7ff"/><text x="60" y="40" font-family="Inter, sans-serif" font-weight="400" font-size="34" letter-spacing="1" fill="url(#flgH)">F&#244;lego</text></svg></a></header>
 
     <div id="start-screen" class="absolute inset-0 z-50 flex flex-col bg-black/45 backdrop-blur-sm transition-opacity duration-700 ease-in-out overflow-y-auto">
         <div class="w-full flex items-center justify-between px-5 pt-5 pb-2 shrink-0">
             <a href="/" class="flex items-center gap-2 text-white/85 hover:text-white text-sm transition-colors"><span class="text-lg leading-none">&#8592;</span><span>In&iacute;cio</span></a>
-            <span class="text-white/45 text-[.65rem] tracking-[0.25em] uppercase">Bem-estar</span>
+            
         </div>
         <div class="flex-1 flex flex-col items-center justify-center w-full px-4 py-6">
-            <h1 class="text-3xl md:text-4xl font-light mb-1 text-white drop-shadow">Respire</h1>
+            <a href="/" class="hublogo"><svg viewBox="0 0 210 56" role="img" aria-label="Fôlego"><defs><linearGradient id="flgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><radialGradient id="flpB" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c9f5ff"/><stop offset=".5" stop-color="#55b6f5"/><stop offset="1" stop-color="#6d6ff0"/></radialGradient></defs><ellipse cx="26" cy="30" rx="23" ry="8.5" transform="rotate(-24 26 30)" fill="none" stroke="url(#flgB)" stroke-width="2.4" opacity=".85"/><circle cx="26" cy="30" r="12" fill="url(#flpB)"/><circle cx="21.5" cy="25.5" r="3" fill="#ffffff" opacity=".5"/><path d="M45 9 l1.7 4.6 4.6 1.7 -4.6 1.7 -1.7 4.6 -1.7 -4.6 -4.6 -1.7 4.6 -1.7 z" fill="#eaf7ff"/><text x="60" y="40" font-family="Inter, sans-serif" font-weight="400" font-size="34" letter-spacing="1" fill="url(#flgB)">F&#244;lego</text></svg></a>
             <p class="text-sm font-light text-white/60 mb-5">Escolha um exerc&iacute;cio</p>
             <div id="status" class="statusbar">
                 <span class="stchip">N&iacute;vel <b id="st-level">1</b></span>
@@ -354,7 +360,7 @@
             setTimeout(() => {
                 startScreen.classList.add('hidden');
                 appScreen.classList.remove('hidden');
-                var tb=document.getElementById('tabbar'); if(tb) tb.style.display='flex';
+                var tb=document.getElementById('tabbar'); if(tb) tb.style.display='flex'; var hd=document.querySelector('.site-hd'); if(hd) hd.style.display='flex';
                 document.getElementById('reiniciar').classList.remove('hidden');
                 setTimeout(() => {
                     appScreen.classList.remove('opacity-0'); appScreen.classList.add('opacity-100');
