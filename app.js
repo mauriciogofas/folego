@@ -1,3 +1,4 @@
+try{fetch('/ping.php',{method:'POST',keepalive:true});}catch(e){}
 // ====== Fôlego — home ======
 var AFFIRM=[
 "Um instante basta.","Você pode recomeçar agora.","Respirar é voltar para si.",
