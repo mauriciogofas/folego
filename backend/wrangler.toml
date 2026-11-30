@@ -1,0 +1,21 @@
+# Stub de configuracao para Cloudflare Workers + D1 (plano gratuito).
+# Preencha database_id apos rodar: npx wrangler d1 create folego-db
+# Defina os segredos via CLI (nao commitar chaves):
+#   npx wrangler secret put VAPID_PUBLIC_KEY
+#   npx wrangler secret put VAPID_PRIVATE_KEY
+#   npx wrangler secret put VAPID_SUBJECT
+
+name = "folego-push"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://folego.gofas.org"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "folego-db"
+database_id = "<PREENCHER_COM_ID_DO_D1>"

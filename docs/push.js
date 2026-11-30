@@ -1,7 +1,18 @@
 (function(){
   var VAPID_PUBLIC = 'BOuf2xaeHZNmoCM9S4sjgb8wBYLDGO4aY80ZIn_n_FbyjGDIOOcmGHSg8K7bHNUmPonZYOcbT_T81nNYkbHtujo';
+  var metaApi = document.querySelector('meta[name="folego-api"]');
+  var API_BASE = (metaApi && metaApi.content) ? metaApi.content.trim().replace(/\/+$/, '') : '';
   var btn = document.getElementById('push-btn');
   var panel = document.getElementById('reminders');
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if (btn && API_BASE && 'PushManager' in window) {
+        reg.pushManager.getSubscription().then(function(s){ if (s) onSubscribed(s); }).catch(function(){});
+      }
+    }).catch(function(){});
+  }
+
   if (!btn) return;
   function u8(s){ var pad='='.repeat((4-s.length%4)%4); var b=(s+pad).replace(/-/g,'+').replace(/_/g,'/'); var raw=atob(b); var a=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i); return a; }
   function setLabel(t){ btn.textContent = t; }
@@ -40,35 +51,42 @@
     var saveBtn=document.getElementById('rem-save');
     if(saveBtn) saveBtn.addEventListener('click', function(){
       var st=document.getElementById('rem-status');
+      if (!API_BASE) { if(st) st.textContent='Backend de lembretes ainda não configurado.'; return; }
       navigator.serviceWorker.getRegistration().then(function(reg){ return reg ? reg.pushManager.getSubscription() : null; }).then(function(sub){
         if(!sub){ if(st) st.textContent='Ative os lembretes primeiro.'; return; }
         var tz = (window.Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'America/Sao_Paulo';
-        return fetch('/reminders.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ endpoint: sub.endpoint, times: times, tz: tz }) })
-          .then(function(){ if(st) st.textContent = times.length ? 'Horários salvos' : 'Horários limpos.'; });
-      }).catch(function(){ if(st) st.textContent='Ative os lembretes primeiro.'; });
+        return fetch(API_BASE + '/reminders', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ endpoint: sub.endpoint, times: times, tz: tz }) })
+          .then(function(r){ if(!r.ok) throw new Error(r.status); if(st) st.textContent = times.length ? 'Horários salvos' : 'Horários limpos.'; });
+      }).catch(function(){ if(st) st.textContent='Não foi possível salvar agora.'; });
     });
   }
 
   function onSubscribed(sub){
     setLabel('Lembretes ativados'); btn.classList.add('on'); openPanel();
-    fetch('/reminders.php?endpoint='+encodeURIComponent(sub.endpoint)).then(function(r){return r.json();}).then(function(d){ if(d&&d.times&&d.times.length){ times=d.times.slice(); renderTimes(); } }).catch(function(){});
+    if (!API_BASE) return;
+    fetch(API_BASE + '/reminders?endpoint='+encodeURIComponent(sub.endpoint))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if(d&&d.times&&d.times.length){ times=d.times.slice(); renderTimes(); } })
+      .catch(function(){});
   }
-
-  navigator.serviceWorker.register('/sw.js').then(function(reg){
-    reg.pushManager.getSubscription().then(function(s){ if(s) onSubscribed(s); });
-  }).catch(function(){});
 
   btn.addEventListener('click', function(e){
     e.preventDefault(); e.stopPropagation();
+    if (!API_BASE) {
+      setLabel('Lembretes temporariamente indisponíveis');
+      console.info('Fôlego: configure <meta name="folego-api"> em index.html com a URL do Worker de push (ver MIGRATION.md).');
+      return;
+    }
     if (isIOS && !standalone) { alert('Para receber os lembretes no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". Abra pelo ícone e ative aqui.'); return; }
-    navigator.serviceWorker.register('/sw.js').then(function(reg){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
       return Notification.requestPermission().then(function(perm){
         if (perm !== 'granted') { setLabel('Permissão não concedida'); return; }
         return reg.pushManager.getSubscription().then(function(sub){
           if (sub) return sub;
           return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID_PUBLIC) });
         }).then(function(sub){
-          return fetch('/subscribe.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(sub) }).then(function(){ onSubscribed(sub); });
+          return fetch(API_BASE + '/subscribe', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(sub) })
+            .then(function(r){ if(!r.ok) throw new Error(r.status); onSubscribed(sub); });
         });
       });
     }).catch(function(){ setLabel('Não foi possível ativar agora'); });

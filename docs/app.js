@@ -1,4 +1,4 @@
-try{fetch('/ping.php',{method:'POST',keepalive:true});}catch(e){}
+(function(){var m=document.querySelector('meta[name="folego-api"]');var api=(m&&m.content)?m.content.replace(/\/+$/,''):'';if(api){try{fetch(api+'/ping',{method:'POST',keepalive:true});}catch(e){}}})();
 // ====== Fôlego — home ======
 var AFFIRM=[
 "Um instante basta.","Você pode recomeçar agora.","Respirar é voltar para si.",
